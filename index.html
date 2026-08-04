@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Expense Tracker Dashboard</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Local Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">E</div>
+        <span class="sidebar-logo-text">ExpenseTracker</span>
+      </div>
+
+      <nav>
+        <ul class="sidebar-menu">
+          <li class="menu-item active" data-target="dashboard">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Dashboard</span>
+          </li>
+          <li class="menu-item" data-target="projects">
+            <i class="fa-solid fa-folder-open"></i>
+            <span>Projects</span>
+          </li>
+          <li class="menu-item" data-target="clients">
+            <i class="fa-solid fa-users"></i>
+            <span>Clients</span>
+          </li>
+          <li class="menu-item" data-target="invoices">
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+            <span>Invoices</span>
+          </li>
+          <li class="menu-item" data-target="reporting">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Reporting</span>
+          </li>
+          <li class="menu-item" data-target="expenses">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Expenses</span>
+          </li>
+          <li class="menu-item" data-target="settings">
+            <i class="fa-solid fa-gear"></i>
+            <span>Settings</span>
+          </li>
+          <li class="menu-item" data-target="users">
+            <i class="fa-solid fa-user-gear"></i>
+            <span>Users & Roles</span>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="pro-banner">
+          <div class="pro-banner-title">Pro Plan Active</div>
+          <div class="pro-banner-desc">Accessing advanced client reports & serverless webhook dispatch features.</div>
+          <button class="pro-btn">Upgrade Plan</button>
+        </div>
+        <div class="user-profile">
+          <div class="user-avatar">AU</div>
+          <div class="user-info">
+            <span class="user-name">Admin User</span>
+            <span class="user-role">admin@company.com</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Header -->
+      <header class="header">
+        <div class="header-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="global-search-input" placeholder="Search clients, transactions, tags...">
+        </div>
+
+        <div class="header-actions">
+          <!-- Currency Selection Dropdown -->
+          <div class="currency-selector-container">
+            <span class="currency-label">Currency:</span>
+            <select id="currency-select" class="currency-select">
+              <option value="Rs">Rs (₹)</option>
+              <option value="USD">USD ($)</option>
+              <option value="AED">AED (dhs)</option>
+              <option value="Euro">Euro (€)</option>
+              <option value="Rub">Rub (₽)</option>
+            </select>
+          </div>
+
+          <!-- Notification Bell -->
+          <div class="notification-bell" id="notification-bell-btn">
+            <i class="fa-regular fa-bell"></i>
+            <span class="notification-badge"></span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard View -->
+      <div id="dashboard-view" class="tab-content active">
+        <div class="page-container">
+          
+          <!-- Page Header Info -->
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Dashboard</h1>
+              <p class="page-subtitle">Overview of expenses across all clients</p>
+            </div>
+            <div class="action-buttons">
+              <button class="btn btn-secondary" id="open-add-client-btn">
+                <i class="fa-solid fa-plus"></i> Add Client
+              </button>
+              <button class="btn btn-primary" id="open-log-expense-btn">
+                <i class="fa-solid fa-receipt"></i> Log Expense
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Summary Cards Grid -->
+          <div class="kpi-grid">
+            
+            <div class="kpi-card total-expenses">
+              <div class="kpi-header">
+                <span class="kpi-title">Total Expenses</span>
+                <span class="kpi-icon"><i class="fa-solid fa-wallet"></i></span>
+              </div>
+              <div class="kpi-value" id="kpi-total-expenses">₹12,45,680</div>
+              <div class="kpi-trend up">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+                <span>13.5%</span>
+                <span class="kpi-trend-period">from last month</span>
+              </div>
+            </div>
+
+            <div class="kpi-card total-clients">
+              <div class="kpi-header">
+                <span class="kpi-title">Total Clients</span>
+                <span class="kpi-icon"><i class="fa-solid fa-users"></i></span>
+              </div>
+              <div class="kpi-value" id="kpi-total-clients">128</div>
+              <div class="kpi-trend up">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+                <span>+8</span>
+                <span class="kpi-trend-period">new this month</span>
+              </div>
+            </div>
+
+            <div class="kpi-card avg-expense">
+              <div class="kpi-header">
+                <span class="kpi-title">Avg. Expense/Client</span>
+                <span class="kpi-icon"><i class="fa-solid fa-calculator"></i></span>
+              </div>
+              <div class="kpi-value" id="kpi-avg-expense">₹9,731</div>
+              <div class="kpi-trend up">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+                <span>5.2%</span>
+                <span class="kpi-trend-period">from last month</span>
+              </div>
+            </div>
+
+            <div class="kpi-card unbilled-expenses">
+              <div class="kpi-header">
+                <span class="kpi-title">Unbilled Expenses</span>
+                <span class="kpi-icon"><i class="fa-solid fa-clock"></i></span>
+              </div>
+              <div class="kpi-value" id="kpi-unbilled">₹1,23,450</div>
+              <div class="kpi-trend up">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+                <span>7.8%</span>
+                <span class="kpi-trend-period">from last month</span>
+              </div>
+            </div>
+
+            <div class="kpi-card upcoming-bills">
+              <div class="kpi-header">
+                <span class="kpi-title">Upcoming Bills</span>
+                <span class="kpi-icon"><i class="fa-solid fa-calendar-days"></i></span>
+              </div>
+              <div class="kpi-value" id="kpi-upcoming">23</div>
+              <div class="kpi-trend period-info">
+                <span class="kpi-trend-period">next 7 days</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Charts Visualization Section -->
+          <div class="visuals-grid">
+            
+            <!-- Line Chart: Expenses Over Time -->
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Expenses Over Time</h3>
+                <div class="chart-filter-pills">
+                  <button class="filter-pill active" data-chart-filter="daily">Daily</button>
+                  <button class="filter-pill" data-chart-filter="weekly">Weekly</button>
+                  <button class="filter-pill" data-chart-filter="monthly">Monthly</button>
+                </div>
+              </div>
+              <div class="chart-body">
+                <canvas id="expensesLineChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Donut Chart: Top Expense Categories -->
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Top Expense Categories</h3>
+                <span class="page-subtitle">This Month</span>
+              </div>
+              <div class="chart-body">
+                <div class="donut-chart-layout">
+                  <div class="donut-chart-container">
+                    <canvas id="categoriesDonutChart"></canvas>
+                  </div>
+                  <ul class="donut-legend-list" id="donut-legend">
+                    <!-- Dynamic legend items injected here -->
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Clients Table Card -->
+          <div class="table-section">
+            
+            <div class="table-header-controls">
+              <h3 class="table-title">Clients Overview</h3>
+              
+              <div class="table-actions-row">
+                
+                <div class="table-search">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="text" id="table-search-input" placeholder="Search clients...">
+                </div>
+
+                <!-- Export Data Trigger Dropdown -->
+                <div class="dropdown-wrapper" id="export-dropdown-wrapper">
+                  <button class="btn btn-secondary" id="export-dropdown-btn">
+                    <i class="fa-solid fa-download"></i> Export <i class="fa-solid fa-chevron-down"></i>
+                  </button>
+                  <div class="dropdown-menu">
+                    <div class="dropdown-item" id="export-csv-btn">
+                      <i class="fa-solid fa-file-csv"></i> Export to CSV
+                    </div>
+                    <div class="dropdown-item" id="export-json-btn">
+                      <i class="fa-solid fa-file-code"></i> Export to JSON
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Columns Customization Dropdown -->
+                <div class="dropdown-wrapper" id="columns-dropdown-wrapper">
+                  <button class="btn btn-secondary" id="columns-dropdown-btn">
+                    <i class="fa-solid fa-columns"></i> Columns <i class="fa-solid fa-chevron-down"></i>
+                  </button>
+                  <div class="dropdown-menu">
+                    <div class="column-checkbox-list" id="column-checkboxes">
+                      <!-- Dynamically rendered checkbox inputs -->
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Dynamic Table container -->
+            <div class="table-responsive">
+              <table class="custom-table" id="clients-table">
+                <thead>
+                  <tr>
+                    <th data-sort-key="name">Client Name <i class="fa-solid fa-sort"></i></th>
+                    <th data-sort-key="totalExpenses">Total Expenses <i class="fa-solid fa-sort"></i></th>
+                    <th data-sort-key="paidExpenses">Paid Expenses <i class="fa-solid fa-sort"></i></th>
+                    <th data-sort-key="unpaidExpenses">Unpaid Expenses <i class="fa-solid fa-sort"></i></th>
+                    <th data-sort-key="unbilledExpenses">Unbilled Expenses <i class="fa-solid fa-sort"></i></th>
+                    <th data-sort-key="transactions">Transactions <i class="fa-solid fa-sort"></i></th>
+                    <th data-sort-key="lastExpense">Last Expense <i class="fa-solid fa-sort"></i></th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="clients-table-body">
+                  <!-- Injected by app.js -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Table Pagination footer -->
+            <div class="table-footer">
+              <span class="pagination-info" id="pagination-summary">Showing 1 to 8 of 128 clients</span>
+              <div class="pagination-controls" id="pagination-buttons">
+                <!-- Pagination buttons injected by app.js -->
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Settings & Webhooks View -->
+      <div id="settings-view" class="tab-content">
+        <div class="page-container">
+          
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Settings</h1>
+              <p class="page-subtitle">Configure app preferences and automated event webhooks</p>
+            </div>
+          </div>
+
+          <div class="settings-layout">
+            
+            <!-- Webhooks Panel -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h2 class="settings-card-title"><i class="fa-solid fa-circle-nodes"></i> Webhook Integration Settings</h2>
+                <p class="settings-card-desc">Receive real-time notifications on your serverless backend endpoints when transactions are recorded.</p>
+              </div>
+
+              <form class="webhook-form" id="webhook-settings-form" onsubmit="event.preventDefault();">
+                
+                <div class="switch-row">
+                  <div class="switch-label-block">
+                    <span class="switch-title">Webhook Status</span>
+                    <span class="switch-desc">Activate dispatch triggers for outbound POST payloads.</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="wh-toggle-status" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="wh-url">Payload URL</label>
+                    <input type="url" id="wh-url" placeholder="https://api.yourdomain.com/v1/webhook" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="wh-secret">Secret Signature Token</label>
+                    <div style="display: flex; gap: 8px;">
+                      <input type="text" id="wh-secret" readonly style="flex-grow: 1; font-family: monospace; background-color: #f1f5f9;">
+                      <button class="btn btn-secondary" id="wh-regen-secret-btn" type="button" title="Regenerate secret token">
+                        <i class="fa-solid fa-rotate"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>Event Subscriptions</label>
+                  <div class="events-grid">
+                    <label class="event-checkbox-label">
+                      <input type="checkbox" class="event-sub-check" data-event="expense.created" checked>
+                      <span>expense.created</span>
+                    </label>
+                    <label class="event-checkbox-label">
+                      <input type="checkbox" class="event-sub-check" data-event="client.added" checked>
+                      <span>client.added</span>
+                    </label>
+                    <label class="event-checkbox-label">
+                      <input type="checkbox" class="event-sub-check" data-event="invoice.paid">
+                      <span>invoice.paid</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                  <button class="btn btn-secondary" id="wh-send-test-btn" type="button">
+                    <i class="fa-solid fa-paper-plane"></i> Send Test Payload
+                  </button>
+                  <button class="btn btn-primary" id="wh-save-settings-btn" type="button">
+                    Save Webhook Settings
+                  </button>
+                </div>
+
+              </form>
+
+              <!-- Webhook Logs Console -->
+              <div class="wh-delivery-logs">
+                <div class="wh-log-title-row">
+                  <h3 class="wh-log-title"><i class="fa-solid fa-terminal"></i> Outbound Webhook Delivery Log</h3>
+                  <button class="wh-log-clear-btn" id="wh-clear-logs-btn">Clear Logs</button>
+                </div>
+                <div class="wh-log-list" id="wh-delivery-log-list">
+                  <!-- Simulated log entries injected by app.js -->
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Other Settings Panel (stub for visual completeness) -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h2 class="settings-card-title"><i class="fa-solid fa-sliders"></i> General Preferences</h2>
+                <p class="settings-card-desc">Adjust UI layout behavior and base parameters.</p>
+              </div>
+              <div class="webhook-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Fiscal Year Start</label>
+                    <select>
+                      <option>April 1st</option>
+                      <option>January 1st</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Default Expense Status</label>
+                    <select>
+                      <option>Unbilled</option>
+                      <option>Paid</option>
+                      <option>Unpaid</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Modal: Add Client -->
+  <div class="modal-overlay" id="add-client-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Add New Client</h3>
+        <button class="modal-close-btn modal-close-trigger"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form class="webhook-form" id="add-client-form" onsubmit="event.preventDefault();">
+          <div class="form-group">
+            <label for="client-name-input">Client Name</label>
+            <input type="text" id="client-name-input" placeholder="e.g. Acree Corporation" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="client-unbilled-input">Initial Unbilled (Rs)</label>
+              <input type="number" id="client-unbilled-input" placeholder="0" min="0" value="0">
+            </div>
+            <div class="form-group">
+              <label for="client-paid-input">Initial Paid (Rs)</label>
+              <input type="number" id="client-paid-input" placeholder="0" min="0" value="0">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary modal-close-trigger">Cancel</button>
+        <button class="btn btn-primary" id="save-client-btn">Save Client</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Log Expense -->
+  <div class="modal-overlay" id="log-expense-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Log New Expense</h3>
+        <button class="modal-close-btn modal-close-trigger"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form class="webhook-form" id="log-expense-form" onsubmit="event.preventDefault();">
+          <div class="form-group">
+            <label for="expense-client-select">Select Client</label>
+            <select id="expense-client-select" required>
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="expense-amount-input">Amount (Rs)</label>
+              <input type="number" id="expense-amount-input" placeholder="e.g. 15000" min="1" required>
+            </div>
+            <div class="form-group">
+              <label for="expense-category-select">Category</label>
+              <select id="expense-category-select" required>
+                <option value="Office Supplies">Office Supplies</option>
+                <option value="Travel">Travel</option>
+                <option value="Software">Software</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Professional Fees">Professional Fees</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="expense-type-select">Billing Type</label>
+            <select id="expense-type-select" required>
+              <option value="unbilled">Unbilled (Will invoice client later)</option>
+              <option value="unpaid">Unpaid (Awaiting payment approval)</option>
+              <option value="paid">Paid (Fully settled)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="expense-desc-input">Description</label>
+            <input type="text" id="expense-desc-input" placeholder="e.g. Server hosting fees" required>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary modal-close-trigger">Cancel</button>
+        <button class="btn btn-primary" id="save-expense-btn">Log Expense</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- App Data and Main Code logic -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
